@@ -1,0 +1,29 @@
+/* Responsive fixes shared by every page (loaded last, after each page's own styles).
+   Tablet and phone: one-line nav, a stacked footer that never overlaps, and tidy end-of-page buttons. */
+
+/* ---------- nav: logo and links stay on one line at every width ---------- */
+@media (max-width:600px){
+  .nav:not(#_),.nav.scrolled:not(#_){flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important}
+  .nav .links:not(#_),.nav.scrolled .links:not(#_){flex-wrap:nowrap!important;gap:clamp(9px,3.6vw,18px)!important;font-size:clamp(11.5px,3.7vw,16px)!important;margin-left:auto}
+  .nav .links a:not(#_){white-space:nowrap}
+}
+
+/* ---------- footer ---------- */
+/* tablets: tree on top, heading left and links right underneath, all with room to breathe */
+@media (max-width:860px){
+  .foot .foot-row:not(#_){align-items:end;row-gap:24px}
+  .foot .foot-row:not(#_) h2{width:auto;min-width:0}
+}
+/* phones: one column, so the heading and "back to the top" can never sit on top of each other */
+@media (max-width:600px){
+  .foot .foot-row:not(#_){grid-template-columns:minmax(0,1fr)!important;justify-items:start;row-gap:22px}
+  .foot .foot-row:not(#_) .foot-tree{grid-column:1;grid-row:1;justify-self:center;margin-bottom:6px}
+  .foot .foot-row:not(#_) h2{font-size:clamp(40px,12vw,52px)}
+  .foot .foot-row:not(#_) > .foot-right{justify-self:start!important;justify-items:start!important;text-align:left;display:flex!important;flex-wrap:wrap;align-items:center;gap:18px 22px;margin-left:0}
+}
+
+/* ---------- end of each case study: buttons ---------- */
+@media (max-width:600px){
+  .cs-next:not(#_){flex-direction:column;align-items:stretch;gap:12px}
+  .cs-next:not(#_) .btn{justify-content:center;height:42px!important;font-size:14px!important}
+}

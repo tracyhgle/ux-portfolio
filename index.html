@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tracy le</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=block" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<script src="transition.js"></script>
+<style>
+/* VOICE occasion, hushed: a signature being written
+   IDEA a handwritten name that gets signed down to initials
+   PICTURE the name typed out on a typewriter, then signed down to tl
+   COLOUR white ground, near-black #111 ink, cherry blossoms drifting down (same as the page transitions)
+   TYPE IBM Plex Mono medium
+   LAYOUT one centred mark at every width */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--after:#ffffff;--after-ink:#111111;--fs:clamp(34px,5.4vw,78px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--after);color:var(--ink);overflow:hidden;font:16px/1.5 system-ui,-apple-system,sans-serif}
+.stage{position:fixed;inset:0;z-index:2;background:var(--bg);display:grid;place-items:center;transition:opacity 1s ease}
+.stage.out{opacity:0;pointer-events:none}
+.mark{grid-area:1/1;position:relative;display:flex;align-items:flex-start;font:500 var(--fs)/1.2 'IBM Plex Mono',ui-monospace,Menlo,monospace;letter-spacing:.04em;white-space:nowrap;user-select:none}
+.mark{transition:opacity .45s ease;z-index:1}
+.mark.end{opacity:0;pointer-events:none}
+.mark.end.show{opacity:1}
+.mark.gone{opacity:0}
+.word{display:inline-flex}
+.ch{display:inline-block;opacity:0}
+.ch.on{opacity:1;animation:strike .14s cubic-bezier(.2,.7,.2,1)}
+.word{position:relative}
+.caret{position:absolute;top:.12em;width:.08em;height:1em;background:currentColor;left:0;animation:blink 1s steps(1) infinite}
+.caret.typing{animation:none}
+.caret.off{display:none}
+@keyframes strike{0%{transform:translateY(.06em) scale(.96);opacity:.55}100%{transform:none;opacity:1}}
+@keyframes blink{50%{opacity:0}}
+.ch.shown{opacity:1}
+.ch.melt{opacity:1;animation:melt .8s ease-in forwards}
+.end .ch{opacity:1}
+.mark.end.leaving{opacity:0;transform:translateY(-12px);transition:opacity .45s ease,transform .5s cubic-bezier(.4,0,.2,1)}
+@keyframes ink{from{opacity:0;filter:blur(6px);transform:translateY(.12em)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes melt{0%{opacity:1;filter:blur(0);transform:none}100%{opacity:0;filter:blur(10px);transform:translateY(-.18em) scale(1.08)}}
+.skip{position:fixed;z-index:3;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));background:none;border:1px solid rgba(17,17,17,.3);color:var(--ink);font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;cursor:pointer;opacity:.8;transition:opacity .2s,background .2s}
+.skip:hover,.skip:focus-visible{opacity:1;background:rgba(17,17,17,.05);outline:none}
+.after{position:fixed;inset:0;z-index:1;display:grid;place-content:center;gap:16px;text-align:center;color:var(--after-ink);padding-inline:max(5vw,16px);opacity:0;transition:opacity .6s ease .1s}
+.after.show{opacity:1}
+.after p{margin:0;font-size:17px}
+.after small{font-size:14px;opacity:.7}
+.after button{justify-self:center;background:#f3f3f3;color:var(--ink);border:0;border-radius:999px;font:inherit;font-size:15px;padding:12px 22px;min-height:44px}
+.after button:hover{filter:brightness(1.08)}
+@media (prefers-reduced-motion:reduce){.ch.on,.ch.melt{animation-duration:.01s}.stage{transition-duration:.4s}}
+</style>
+</head>
+<body>
+
+
+<main class="stage" id="stage" aria-label="Tracy Le">
+  <div class="mark" id="mark" aria-hidden="true">
+    <span class="word" id="word"></span>
+  </div>
+  <div class="mark end" id="end" aria-hidden="true">
+    <span class="word"><span class="ch" id="endT">t</span><span class="ch" id="endL">l</span></span>
+  </div>
+</main>
+
+<section class="after" id="after" aria-live="polite">
+  <p>Your home page loads here.</p>
+  <small>Set HOME_URL at the top of the script to send visitors there automatically.</small>
+  <button type="button" id="replay">Replay intro</button>
+</section>
+
+<script>
+{
+  // Paste the link to your portfolio home page here, e.g. 'https://tracyle.design/home'
+  const HOME_URL = 'work.html';
+
+  const T = { start: 600, type: 125, space: 170, land: 450, hold: 500, meltStagger: 70, moveDelay: 250, move: 1200, hold2: 1000, fade: 1000 };
+  const NAME = 'tracy le';
+  const KEEP = [0, 6]; // the "t" and the "l"
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), mark = $('mark'), word = $('word'), end = $('end'), after = $('after');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let run = 0;
+  // cherry blossoms falling behind the name, exactly like the page transitions
+  const pet = window.tlPetals ? window.tlPetals(stage) : null;
+
+  function reset() {
+    word.innerHTML = [...NAME].map(c => `<span class="ch">${c === ' ' ? '&nbsp;' : c}</span>`).join('') + '<span class="caret" id="caret"></span>';
+    mark.classList.remove('gone');
+    end.classList.remove('show');
+    stage.classList.remove('out');
+    after.classList.remove('show');
+  }
+
+  function finish() {
+    if (HOME_URL) { location.href = HOME_URL; return; }
+    after.classList.add('show');
+  }
+
+  async function play() {
+    const id = ++run;
+    const alive = () => id === run;
+    reset();
+    try { await document.fonts.load("500 80px 'IBM Plex Mono'"); } catch (e) {}
+    await wait(T.start); if (!alive()) return;
+
+    // 1. Type the name
+    const chs = [...word.querySelectorAll('.ch')], caret = $('caret');
+    const put = el => { caret.style.left = (el ? el.offsetLeft + el.offsetWidth : 0) + 'px'; };
+    put(null);
+    caret.classList.add('typing');
+    for (let i = 0; i < chs.length; i++) {
+      chs[i].classList.add('on'); put(chs[i]);
+      // a typewriter is never perfectly even: small random gaps between keys
+      await wait((NAME[i] === ' ' ? T.space : T.type) + (reduce ? 0 : Math.random() * 70 - 25)); if (!alive()) return;
+    }
+    caret.classList.remove('typing');
+    await wait(reduce ? 0 : 700); if (!alive()) return;
+    caret.classList.add('off');
+    await wait(T.land); if (!alive()) return;
+    chs.forEach(c => c.classList.replace('on', 'shown'));
+
+    // 2. Hold the full name for 0.5 seconds
+    await wait(T.hold); if (!alive()) return;
+
+    // 3. Dissolve the middle letters, slide t + l together
+    chs.forEach((c, i) => {
+      if (KEEP.includes(i) || NAME[i] === ' ') return;
+      c.style.animationDelay = (i * T.meltStagger) + 'ms';
+      c.classList.replace('shown', 'melt');
+    });
+    await wait(T.moveDelay); if (!alive()) return;
+    [[chs[0], $('endT')], [chs[6], $('endL')]].forEach(([el, target]) => {
+      const a = el.getBoundingClientRect(), b = target.getBoundingClientRect();
+      el.style.transition = `transform ${reduce ? 10 : T.move}ms cubic-bezier(.65,0,.35,1)`;
+      el.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px)`;
+    });
+    await wait((reduce ? 10 : T.move) + 80); if (!alive()) return;
+    mark.classList.add('gone');
+    end.classList.add('show');
+
+    // 4. Hold "tl" for 1 second, then fade the screen out
+    await wait(T.hold2); if (!alive()) return;
+    if (HOME_URL) {
+      end.classList.add('leaving');
+      // the next page opens on the same white screen, so just lift "tl" away and hand the petals over mid-fall
+      await wait(560); if (!alive()) return;
+      try { sessionStorage.setItem('tl-transition', '__plain'); } catch (e) {}
+      if (window.tlPetalsSave) window.tlPetalsSave(pet);
+      location.href = HOME_URL;
+      return;
+    }
+    stage.classList.add('out');
+    await wait(T.fade); if (!alive()) return;
+    finish();
+  }
+
+  $('replay').addEventListener('click', play);
+  play();
+}
+</script>
+
+</body>
+</html>

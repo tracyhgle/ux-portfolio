@@ -1,0 +1,13 @@
+/* Cherry blossom cursor: a realistic sakura flower; the hotspot is its centre. */
+html, body, * {
+  cursor: url("assets/cursor-blossom.png") 21 20, auto;
+  cursor: -webkit-image-set(url("assets/cursor-blossom.png") 1x, url("assets/cursor-blossom@2x.png") 2x) 21 20, auto;
+  cursor: image-set(url("assets/cursor-blossom.png") 1x, url("assets/cursor-blossom@2x.png") 2x) 21 20, auto;
+}
+a, button, [role="button"], label, summary, select, input[type="submit"], input[type="button"], input[type="checkbox"], input[type="radio"],
+a *, button * {
+  cursor: url("assets/cursor-blossom-hover.png") 21 20, pointer;
+  cursor: -webkit-image-set(url("assets/cursor-blossom-hover.png") 1x, url("assets/cursor-blossom-hover@2x.png") 2x) 21 20, pointer;
+  cursor: image-set(url("assets/cursor-blossom-hover.png") 1x, url("assets/cursor-blossom-hover@2x.png") 2x) 21 20, pointer;
+}
+input[type="text"], input[type="email"], input[type="search"], input[type="url"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"] { cursor: text; }
