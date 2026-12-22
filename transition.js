@@ -214,6 +214,15 @@
     go(href, a.getAttribute('data-page'));
   });
 
+  // "back to the top": scroll with script instead of jumping to the #top anchor, which some phone browsers (iOS Safari) skip
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#top"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    setTimeout(function () { if (window.scrollY > 4) window.scrollTo(0, 0); }, 900);  // safety net if a smooth scroll stalls
+  });
+
   // coming back with the browser's back button: never leave a cover on screen
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) document.querySelectorAll('.pt').forEach(function (n) { n.remove(); });
